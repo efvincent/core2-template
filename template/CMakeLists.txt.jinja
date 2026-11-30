@@ -15,7 +15,17 @@
 # presets' build types, which core2 shares.
 
 cmake_minimum_required(VERSION 3.30...4.4)
+
+# No C++ standard library for CMake's compiler probe (CMake 4.5+): core2,
+# docs/guide/getting-started.md, "No standard library for CMake's probe".
+if(DEFINED ENV{CXXFLAGS})
+  set(ENV{CXXFLAGS} "$ENV{CXXFLAGS} -nostdinc++")
+else()
+  string(APPEND CMAKE_CXX_FLAGS_INIT " -nostdinc++")
+endif()
 project({{ project_name }} LANGUAGES CXX)
+# The flag was for the probe only; core2::core2 puts it back on its users.
+string(REPLACE "-nostdinc++" "" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
 
 if(NOT EXISTS "${PROJECT_SOURCE_DIR}/third-party/core2/CMakeLists.txt")
   message(FATAL_ERROR "third-party/core2 is not checked out (or predates core2's CMake build, v1.1.0): run `./dev setup` (or just `git submodule update --init`)")

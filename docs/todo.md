@@ -28,6 +28,11 @@ The order of work from the handoff brief, with status (2026-11-17, after the mer
     - In Claude's sandbox, `git branch -m` renames the branch but cannot write `.git/config` (its tracking); `gh` cannot reach `api.github.com`, so the author runs `gh` and checks the release.
     - c2app3 (`../c2app3`, generated at `v1.0.0`): its author can take `v1.1.0` with `copier update` once its work tree is committed. Until then its Shift+F5 needs `cmake.debugConfig` by hand.
     - [ ] core2 adopts the config: `proposals/core2-clang-tidy.md`, for a core2 session.
+14. [ ] CMake 4.5 and `import std` (decision 18): core2's block around `project()` and core2 `v2.1.9` as the default, on branch `fix/cmake-import-std`, released as `v1.1.1`.
+    - [x] `CORE2_VERSION=v2.1.9 ./check.sh plain` passed (2026-11-30; every preset configured fresh under CMake 4.5.1).
+    - [ ] `./check.sh` for all seven variants, with item 11.
+    - [ ] Existing clients (c2app1, c2app3, ...): the block by hand or through `copier update`, the pin at `v2.1.9`, then `cmake --preset <p> --fresh` for each configured preset.
+    - [ ] core2's getting-started guide still shows cargo-generate: `proposals/core2-getting-started-copier.md`, for a core2 session.
 
 ## Open questions
 None.
