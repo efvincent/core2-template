@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-11-30
+
+### Fixed
+- The `sdl3` and ImGui variants' `src/main.cpp` pass the clang-tidy config added in `1.1.0`: initialized members (`cppcoreguidelines-pro-type-member-init`), one branch for the quit events (`bugprone-branch-clone`), and explicit casts for ImGui's `int` indices in `glfw_vulkan` (`bugprone-narrowing-conversions`). Before, clangd showed these as warnings in a new project.
+
 ## [1.1.1] - 2026-11-30
 
 ### Fixed
@@ -40,7 +45,8 @@ The first release, and the first as a Copier template (decision 14). Before it, 
 ### Removed
 - `cargo-generate.toml`, `post.rhai` and the self-deleting `setup.sh`.
 
-[Unreleased]: https://github.com/efvincent/core2-template/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/efvincent/core2-template/compare/v1.1.2...HEAD
+[1.1.2]: https://github.com/efvincent/core2-template/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/efvincent/core2-template/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/efvincent/core2-template/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/efvincent/core2-template/releases/tag/v1.0.0

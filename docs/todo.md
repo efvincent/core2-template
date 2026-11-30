@@ -21,7 +21,8 @@ The order of work from the handoff brief, with status (2026-11-17, after the mer
     - clangd on a generated `plain`: 0 errors. The author opened a generated `plain` in VSCodium: extensions, the CMake Tools preset prompt, clangd on `import core;`, F5, core2's reference.
     - `copier copy --trust gh:efvincent/core2-template` generates from the `v1.0.0` tag (`_commit: v1.0.0` in `.copier-answers.yml`), runs `./dev setup`, and leaves `dev` executable (2026-11-17). Inside Claude's sandbox, Copier needs `XDG_CACHE_HOME="$TMPDIR/cache"`: it caches remote templates in `~/.cache/copier`, which the sandbox does not let it write. A local path (as `check.sh` uses) needs no cache.
     - The remote branches `feature/copier` and `feature/cmake` are deleted.
-11. [ ] `./check.sh` for all seven variants (with `WINDOWED=1` on the author's desktop) on `v1.1.0`, since `./dev`, the protections and the clang-tidy step came after the last full run; six variants' `main.cpp` have never been through clang-tidy. About five minutes; run when the author asks.
+11. [x] `./check.sh` for all seven variants (with `WINDOWED=1` on the author's desktop) on `v1.1.0`, since `./dev`, the protections and the clang-tidy step came after the last full run; six variants' `main.cpp` have never been through clang-tidy. About five minutes; run when the author asks.
+    - Done 2026-11-30 on `fix/variants-clang-tidy` (core2 `v2.1.9`, CMake 4.5.1): all seven pass, clang-tidy included, after the `main.cpp` fixes in item 14. Headless only; `WINDOWED=1` was not run.
 12. [x] Releases (decision 16): `CHANGELOG.md` with `v1.0.0`, the README's "Releases", the convention in decision 16 (2026-11-17).
     - [x] The author applies `proposals/claude-md-releases.patch` (the release rule in this repo's `CLAUDE.md`, "Git") and creates the GitHub release for `v1.0.0` from `proposals/release-v1.0.0.md`.
 13. [x] Shift+F5 under CodeLLDB (`cmake.debugConfig`), clang-tidy (decision 17), the machine setup in the README, merged as #4 and tagged `v1.1.0` (2026-11-17). `./check.sh plain` passed, clang-tidy step included; the other six variants' `main.cpp` have not been through the clang-tidy step (item 11's full run will).
@@ -30,7 +31,7 @@ The order of work from the handoff brief, with status (2026-11-17, after the mer
     - [ ] core2 adopts the config: `proposals/core2-clang-tidy.md`, for a core2 session.
 14. [ ] CMake 4.5 and `import std` (decision 18): core2's block around `project()` and core2 `v2.1.9` as the default, on branch `fix/cmake-import-std`, released as `v1.1.1`.
     - [x] `CORE2_VERSION=v2.1.9 ./check.sh plain` passed (2026-11-30; every preset configured fresh under CMake 4.5.1).
-    - [ ] `./check.sh` for all seven variants, with item 11.
+    - [x] `./check.sh` for all seven variants, with item 11: all pass after the fixes. The first run (2026-11-30) built and ran all seven, and failed clang-tidy in the `sdl3` and four ImGui `main.cpp` (uninitialized members, cloned branches, narrowing in `glfw_vulkan`); fixed on `fix/variants-clang-tidy`, released as `v1.1.2`.
     - [ ] Existing clients (c2app1, c2app3, ...): the block by hand or through `copier update`, the pin at `v2.1.9`, then `cmake --preset <p> --fresh` for each configured preset.
     - [ ] core2's getting-started guide still shows cargo-generate: `proposals/core2-getting-started-copier.md`, for a core2 session.
 
