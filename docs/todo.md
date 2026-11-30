@@ -1,6 +1,6 @@
 # To do
 
-The order of work from the handoff brief, with status (2026-11-17, after the merge of `v1.0.0`).
+The order of work from the handoff brief, with status (2026-11-30, after `v1.1.2`).
 
 1. [x] This repo's `CLAUDE.md`, `README.md` and `docs/`, carrying over the brief's decisions.
    - [ ] The author deletes the brief, `~/code/cpp/core2/proposals/core2-template-brief.md` (git-ignored in core2; everything in it is now here). Still there on 2026-10-31.
@@ -29,11 +29,11 @@ The order of work from the handoff brief, with status (2026-11-17, after the mer
     - In Claude's sandbox, `git branch -m` renames the branch but cannot write `.git/config` (its tracking); `gh` cannot reach `api.github.com`, so the author runs `gh` and checks the release.
     - c2app3 (`../c2app3`, generated at `v1.0.0`): its author can take `v1.1.0` with `copier update` once its work tree is committed. Until then its Shift+F5 needs `cmake.debugConfig` by hand.
     - [ ] core2 adopts the config: `proposals/core2-clang-tidy.md`, for a core2 session.
-14. [ ] CMake 4.5 and `import std` (decision 18): core2's block around `project()` and core2 `v2.1.9` as the default, on branch `fix/cmake-import-std`, released as `v1.1.1`.
+14. [x] CMake 4.5 and `import std` (decision 18): core2's block around `project()` and core2 `v2.1.9` as the default, on branch `fix/cmake-import-std`, released as `v1.1.1`.
     - [x] `CORE2_VERSION=v2.1.9 ./check.sh plain` passed (2026-11-30; every preset configured fresh under CMake 4.5.1).
     - [x] `./check.sh` for all seven variants, with item 11: all pass after the fixes. The first run (2026-11-30) built and ran all seven, and failed clang-tidy in the `sdl3` and four ImGui `main.cpp` (uninitialized members, cloned branches, narrowing in `glfw_vulkan`); fixed on `fix/variants-clang-tidy`, released as `v1.1.2`.
-    - [ ] Existing clients (c2app1, c2app3, ...): the block by hand or through `copier update`, the pin at `v2.1.9`, then `cmake --preset <p> --fresh` for each configured preset.
-    - [ ] core2's getting-started guide still shows cargo-generate: `proposals/core2-getting-started-copier.md`, for a core2 session.
+    - [x] Existing clients (c2app1, c2app3, ...): the block by hand or through `copier update`, the pin at `v2.1.9`, then `cmake --preset <p> --fresh` for each configured preset. Done by the author (2026-11-30).
+    - [x] core2's getting-started guide still showed cargo-generate: `proposals/core2-getting-started-copier.md`, done in a core2 session (2026-11-30).
 
 ## Open questions
 None.
