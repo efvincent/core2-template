@@ -35,14 +35,14 @@ namespace {
    * @brief Everything Vulkan the program holds, from setup to cleanup.
    */
   struct Vulkan {
-    ImGui_ImplVulkanH_Window window;  ///< Surface, swapchain, render pass and frames (ImGui's helper).
-    VkInstance instance;              ///< The instance.
-    VkPhysicalDevice gpu;             ///< The chosen physical device.
-    VkDevice device;                  ///< The logical device.
-    VkQueue queue;                    ///< The graphics queue (also used to present).
-    VkDescriptorPool pool;            ///< Descriptors for ImGui's textures.
-    u32 queueFamily;                  ///< The graphics queue's family.
-    bool rebuild;                     ///< The swapchain is out of date and must be rebuilt.
+    ImGui_ImplVulkanH_Window window;           ///< Surface, swapchain, render pass and frames (ImGui's helper).
+    VkInstance instance = VK_NULL_HANDLE;      ///< The instance.
+    VkPhysicalDevice gpu = VK_NULL_HANDLE;     ///< The chosen physical device.
+    VkDevice device = VK_NULL_HANDLE;          ///< The logical device.
+    VkQueue queue = VK_NULL_HANDLE;            ///< The graphics queue (also used to present).
+    VkDescriptorPool pool = VK_NULL_HANDLE;    ///< Descriptors for ImGui's textures.
+    u32 queueFamily = 0;                       ///< The graphics queue's family.
+    bool rebuild = false;                      ///< The swapchain is out of date and must be rebuilt.
   };
 
   /**
@@ -194,8 +194,8 @@ namespace {
    */
   auto renderFrame(Vulkan& vk, ImDrawData* draw) -> void {
     ImGui_ImplVulkanH_Window* wd = &vk.window;
-    VkSemaphore acquired = wd->FrameSemaphores[wd->SemaphoreIndex].ImageAcquiredSemaphore;
-    VkSemaphore done = wd->FrameSemaphores[wd->SemaphoreIndex].RenderCompleteSemaphore;
+    VkSemaphore acquired = wd->FrameSemaphores[static_cast<int>(wd->SemaphoreIndex)].ImageAcquiredSemaphore;
+    VkSemaphore done = wd->FrameSemaphores[static_cast<int>(wd->SemaphoreIndex)].RenderCompleteSemaphore;
     VkResult err = vkAcquireNextImageKHR(vk.device, wd->Swapchain, UINT64_MAX, acquired, VK_NULL_HANDLE, &wd->FrameIndex);
     if (err == VK_ERROR_OUT_OF_DATE_KHR || err == VK_SUBOPTIMAL_KHR) {
       vk.rebuild = true;
@@ -207,7 +207,7 @@ namespace {
       checkVk(err);
     }
 
-    ImGui_ImplVulkanH_Frame* fd = &wd->Frames[wd->FrameIndex];
+    ImGui_ImplVulkanH_Frame* fd = &wd->Frames[static_cast<int>(wd->FrameIndex)];
     checkVk(vkWaitForFences(vk.device, 1, &fd->Fence, VK_TRUE, UINT64_MAX));
     checkVk(vkResetFences(vk.device, 1, &fd->Fence));
     checkVk(vkResetCommandPool(vk.device, fd->CommandPool, 0));
@@ -252,7 +252,7 @@ namespace {
       return;
     }
     ImGui_ImplVulkanH_Window* wd = &vk.window;
-    VkSemaphore done = wd->FrameSemaphores[wd->SemaphoreIndex].RenderCompleteSemaphore;
+    VkSemaphore done = wd->FrameSemaphores[static_cast<int>(wd->SemaphoreIndex)].RenderCompleteSemaphore;
     VkPresentInfoKHR info = {};
     info.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
     info.waitSemaphoreCount = 1;
@@ -289,9 +289,9 @@ namespace {
    * @brief What the windows show and edit, kept from frame to frame.
    */
   struct Ui {
-    ImVec4 clear;   ///< Background color.
-    i32 clicks;     ///< Times the button was pressed.
-    bool showDemo;  ///< Whether ImGui's demo window is open.
+    ImVec4 clear;           ///< Background color.
+    i32 clicks = 0;         ///< Times the button was pressed.
+    bool showDemo = false;  ///< Whether ImGui's demo window is open.
   };
 
   /**

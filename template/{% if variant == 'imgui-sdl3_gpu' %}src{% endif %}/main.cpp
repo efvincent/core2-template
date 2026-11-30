@@ -26,9 +26,9 @@ namespace {
    * @brief What the windows show and edit, kept from frame to frame.
    */
   struct Ui {
-    ImVec4 clear;   ///< Background color.
-    i32 clicks;     ///< Times the button was pressed.
-    bool showDemo;  ///< Whether ImGui's demo window is open.
+    ImVec4 clear;           ///< Background color.
+    i32 clicks = 0;         ///< Times the button was pressed.
+    bool showDemo = false;  ///< Whether ImGui's demo window is open.
   };
 
   /**
@@ -134,9 +134,8 @@ auto main(int argc, char** argv) -> int {
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
       ImGui_ImplSDL3_ProcessEvent(&event);
-      if (event.type == SDL_EVENT_QUIT) {
-        running = false;
-      } else if (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED && event.window.windowID == SDL_GetWindowID(window)) {
+      if (event.type == SDL_EVENT_QUIT ||
+          (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED && event.window.windowID == SDL_GetWindowID(window))) {
         running = false;
       }
     }

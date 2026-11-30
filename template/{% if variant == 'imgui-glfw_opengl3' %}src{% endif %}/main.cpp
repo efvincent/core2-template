@@ -36,9 +36,9 @@ namespace {
    * @brief What the windows show and edit, kept from frame to frame.
    */
   struct Ui {
-    ImVec4 clear;   ///< Background color.
-    i32 clicks;     ///< Times the button was pressed.
-    bool showDemo;  ///< Whether ImGui's demo window is open.
+    ImVec4 clear;           ///< Background color.
+    i32 clicks = 0;         ///< Times the button was pressed.
+    bool showDemo = false;  ///< Whether ImGui's demo window is open.
   };
 
   /**
