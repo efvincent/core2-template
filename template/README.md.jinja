@@ -62,6 +62,8 @@ A missing preset is asked for at a terminal (Enter picks `debug`), and is `debug
 
 core2 comes in through `add_subdirectory(third-party/core2)` and the target `core2::core2`, which brings core2's required flags with it; core2 is built from the submodule's working tree, inside this build. Module dependencies come from `clang-scan-deps`. Sources: `src/**/*.cpp` and the project's modules `src/**/*.cppm`.
 
+The block around `project()` in `CMakeLists.txt` hides the C++ standard library from CMake's compiler probe, then takes `-nostdinc++` out of `CMAKE_CXX_FLAGS` again; `core2::core2` puts it back on the targets that link it. Without it, CMake 4.5 and later finds libstdc++ and builds an `import std` module for every module target, which fails under `-nostdinc++`, and core2 stops the configure with `core2: CMake found a C++ standard library module`. Keep the block before `project()`. If you set `CMAKE_CXX_FLAGS` yourself (`-DCMAKE_CXX_FLAGS=...`), it must contain `-nostdinc++`. CMake caches the probe: a build directory configured without the block needs one `cmake --preset <p> --fresh` for each configured preset (or `./dev clean all`). core2's `docs/guide/getting-started.md`, "No standard library for CMake's probe", has the details.
+
 `-DNDEBUG` comes only from the presets' build types (`CMAKE_CXX_FLAGS_<CONFIG>`), which core2 shares; never put it on a target. A mismatch fails to link (see [docs/core2.md](docs/core2.md), "Flags and core2").
 
 {% if ui == "imgui" -%}

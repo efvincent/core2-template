@@ -14,7 +14,7 @@ Checked on Arch Linux; the package names below are Arch's. Another distribution 
 | git, and SSH access to core2's repository | the submodules; core2 is private | 2.56 | `git` |
 | clang 23 with `clang-scan-deps`, `clangd` and `clang-tidy` of the same LLVM | C++26 modules; clangd must match the compiler | 23.1 | `clang` |
 | `llvm-ar`, `llvm-ranlib` | the `lto` preset | 23.1 | `llvm` |
-| CMake 3.30 or later | the build | 4.4 | `cmake` |
+| CMake 3.30 or later | the build | 4.5 | `cmake` |
 | Ninja | the presets' generator | 1.13 | `ninja` |
 | Doxygen | core2's reference and the project's | 1.18 | `doxygen` |
 | `pkg-config` | finding the UI libraries (every UI but `plain`) | 3.0 | `pkgconf` |
@@ -70,7 +70,7 @@ Copier asks the questions below, copies the files, then runs the new project's `
 | Question | Choices | Default |
 |---|---|---|
 | Project name | lowercase letters, digits and `-` | the destination folder's name |
-| core2 release tag to pin | `vX.Y.Z`, `v2.0.0` or later (core2 is CMake only since `v2.0.0`) | `v2.1.8`, the latest tag `check.sh` passed with |
+| core2 release tag to pin | `vX.Y.Z`, `v2.0.0` or later (core2 is CMake only since `v2.0.0`) | `v2.1.9`, the latest tag `check.sh` passed with |
 | core2 repository URL | | `git@github.com:efvincent/core2.git` |
 | UI | `plain`, `ncurses`, `sdl3`, `imgui` | `plain` |
 | ImGui backend (only for `imgui`) | `sdl3_renderer`, `sdl3_gpu`, `glfw_opengl3`, `glfw_vulkan` | `sdl3_renderer` |

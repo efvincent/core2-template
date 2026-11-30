@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-11-30
+
+### Fixed
+- CMake 4.5 and later: core2's block around `project()` in `CMakeLists.txt` hides the C++ standard library from CMake's compiler probe, so CMake builds no `import std` module (which failed under `-nostdinc++`: `'bits/stdc++.h' file not found`). The flag is taken out of `CMAKE_CXX_FLAGS` after `project()`, so it reaches only the targets that link `core2::core2`. An existing build directory needs one `cmake --preset <p> --fresh` per configured preset, since CMake caches the probe.
+
+### Changed
+- core2 `v2.1.9` is the default `core2_version`: it stops the configure, with the fix, when the block is missing.
+
 ## [1.1.0] - 2026-11-17
 
 ### Added
@@ -32,6 +40,7 @@ The first release, and the first as a Copier template (decision 14). Before it, 
 ### Removed
 - `cargo-generate.toml`, `post.rhai` and the self-deleting `setup.sh`.
 
-[Unreleased]: https://github.com/efvincent/core2-template/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/efvincent/core2-template/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/efvincent/core2-template/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/efvincent/core2-template/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/efvincent/core2-template/releases/tag/v1.0.0
