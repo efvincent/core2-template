@@ -35,5 +35,23 @@ The order of work from the handoff brief, with status (2026-11-30, after `v1.1.2
     - [x] Existing clients (c2app1, c2app3, ...): the block by hand or through `copier update`, the pin at `v2.1.9`, then `cmake --preset <p> --fresh` for each configured preset. Done by the author (2026-11-30).
     - [x] core2's getting-started guide still showed cargo-generate: `proposals/core2-getting-started-copier.md`, done in a core2 session (2026-11-30).
 
+15. [ ] Clients log what core2 lacks (from core2 `2.1.11`, 2026-12-12). core2's `docs/style.md`, which every generated `CLAUDE.md` imports, now has "Clients report what core2 lacks". vulcore2 went further and made it the first section of its `CLAUDE.md`, with a findings log, and its first four findings became core2 `2.2.0`. A generated project should start that way:
+    - [ ] The client's `CLAUDE.md`: a section at the top, adapted from vulcore2's (`<project>` for the name; "(below)" points at the client's `third-party/` rules):
+      ```markdown
+      ## First priority: what this project teaches core2
+      <project> is a client of core2, and finding where core2 falls short is part of the job, not a side effect. Whenever work here runs into one of these, Claude says so in the reply where it shows up, unprompted, and adds it to `docs/core2-findings.md` before moving on:
+      - **A missing utility:** a type or function this project had to write itself, or would have used if core2 had it.
+      - **A weakness:** a core2 API that is awkward, unsafe, slow or surprising in client code, or a doc gap that cost time.
+      - **An anti-pattern:** something core2 pushes a client toward that core2's own style would reject.
+      - **A missed opportunity:** a third-party library doing a job core2 could do, or a place where core2 could have been used and wasn't.
+
+      Each entry says what happened, where (file, page), the core2 module, the proposed change, and its status (open, raised in core2, fixed in `vX.Y.Z`). The fix itself goes through core2's repo (`docs/core2.md`, "Changing core2").
+      - **Choices weigh core2.** When there's a choice (a library or core2, a wrapper or native code), Claude says what each option exercises in core2 and counts that in the recommendation.
+      - **Stand-ins are marked.** A helper in `src/` that does what core2 lacks names its findings entry in a comment, so it's removed when core2 gains it. Bugs in core2 are still reported, not worked around (below).
+      ```
+    - [ ] A generated `docs/core2-findings.md` with no entries: a title, one paragraph (what goes here, the rule's section in `CLAUDE.md`, fixes through core2's repo, then a pin bump that removes the stand-ins), the status legend (**open**, **raised** in core2's `docs/todo.md` or on a branch, **fixed in `vX.Y.Z`** once the pin has it and the stand-in is gone, **candidate** for one seen coming but not hit yet; fixed entries are kept a release or two), and "Found against core2 `vX.Y.Z`" with the generated pin. Entries are `## F<n>. <title>`, then a line with **Kind**, **Module** and **Status**, then **Where**, **What happened** and **Proposal**.
+    - [ ] The client's `docs/core2.md`, "Changing core2": a fix usually starts from a findings entry. A core2 session started in `third-party/core2` reads the client's log only when the author points it there, records the entries it takes up in core2's `docs/todo.md`, and the client updates their status when it bumps its pin.
+    - [ ] The default `core2_version`: core2's newest tag (`v2.2.0` once released; at least `v2.1.11`, which carries the rule), after `./check.sh` passes on it.
+
 ## Open questions
 None.
