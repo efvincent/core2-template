@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+- `./dev` configures a preset when its `build.ninja` is missing, not its `CMakeCache.txt`. A configure that failed (a missing library, say) left the cache, and every later `./dev build` stopped on ninja's `loading 'build.ninja'` instead of showing CMake's error.
+
+### Added
+- `./dev` with no arguments checks the setup and, at a terminal, runs it when it isn't done; elsewhere it prints what is missing and exits 1. The setup check also covers the debug preset's `build.ninja`.
+- `./dev` (alone, `setup`, `build`, `run`, `docs`) checks the tools and asks pkg-config for the UI's libraries first, and stops naming what is missing. A project adds its own libraries to `libraries` in `dev`.
+
 ## [1.1.2] - 2026-11-30
 
 ### Fixed

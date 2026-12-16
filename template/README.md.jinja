@@ -24,7 +24,7 @@ A C++26 project on [core2](https://github.com/efvincent/core2) (Orthodox / Handm
 | The references | Doxygen |
 | The editor | VS Code or VSCodium, with clangd, CMake Tools and CodeLLDB (`.vscode/extensions.json` recommends them) |
 
-`./dev setup` checks for these tools first and names any that are missing.
+`./dev` (with no arguments, or `setup`, `build`, `run` or `docs`) first checks for these tools{% if ui != "plain" %} and asks pkg-config for the UI libraries{% endif %}, and stops naming any that are missing.
 
 ## Getting started
 Copier ran `./dev setup` when it generated this project: the submodules are added and staged, the debug preset is built, and core2's reference is in `docs/core2/html/`. Nothing is committed yet; make the first commit yourself (`.copier-answers.yml` included: `copier update` reads it).
@@ -41,12 +41,12 @@ One command, `./dev`, over the CMake presets (the tools are under "Prerequisites
 
 | Command | Does |
 |---|---|
-| `./dev` | lists the commands and asks for one (at a terminal; otherwise prints the help) |
+| `./dev` | checks the setup and runs it if it isn't done, then lists the commands and asks for one (at a terminal; otherwise prints what the setup lacks, or the help) |
 | `./dev build [preset]` | configures the preset the first time, then builds `build/cmake/<preset>/{{ project_name }}` |
 | `./dev run [preset] [-- args]` | builds, then runs it with `args` |
 | `./dev docs` | this project's reference, `docs/html/index.html` (fails on any Doxygen warning), and core2's, `docs/core2/html/index.html` |
 | `./dev clean [preset]`, `./dev clean all` | removes a preset's build output, or all of `build/` |
-| `./dev setup` | the submodules at their pins, core2's local Claude Code settings, the debug build, core2's reference. Safe to rerun; it never moves a pin |
+| `./dev setup` | checks the tools{% if ui != "plain" %} and libraries{% endif %}, then the submodules at their pins, core2's local Claude Code settings, the debug build, core2's reference. Safe to rerun; it never moves a pin |
 | `./dev help` | the list |
 
 | Preset | Flags |
@@ -56,7 +56,7 @@ One command, `./dev`, over the CMake presets (the tools are under "Prerequisites
 | `lto` | release plus full LTO |
 | `instrument` | AddressSanitizer and UndefinedBehaviorSanitizer |
 
-A missing preset is asked for at a terminal (Enter picks `debug`), and is `debug` anywhere else (editor tasks, scripts, Claude Code). `build`, `run` and `docs` first check that the setup is done (the submodules, and core2's settings for where the project is now), and offer to run it. `./dev run -- debug` passes `debug` to the program instead of choosing the preset.
+A missing preset is asked for at a terminal (Enter picks `debug`), and is `debug` anywhere else (editor tasks, scripts, Claude Code). `./dev` alone, `build`, `run` and `docs` first check that the setup is done: the tools{% if ui != "plain" %} and libraries{% endif %}, the submodules, core2's settings for where the project is now, and a configured debug build. What the setup can't install stops them with the fix. Otherwise `./dev` alone runs the setup, and the others offer to. A preset counts as configured once its `build.ninja` exists, so a configure that failed runs again on the next build and shows its error. `./dev run -- debug` passes `debug` to the program instead of choosing the preset.
 
 `./dev` only runs CMake: `cmake --preset <p>` once per preset, then `cmake --build --preset <p>` (with `--target docs`, `core2_docs` or `clean`). Those work directly too. After the first configure, a build reconfigures by itself when needed (a source added or removed under `src/` included).
 

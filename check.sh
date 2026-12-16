@@ -192,6 +192,12 @@ assert fs == { "allowWrite": [g], "denyWrite": [g + "/hooks", g + "/config"] }, 
   fi
   grep -q 'third-party/core2 is not checked out' "$log" && grep -q 'run ./dev setup first' "$log" ||
     { cat "$log" >&2; fail "$v: ./dev build without the setup gave no setup message"; }
+  # and ./dev alone names what is missing (no terminal, so it does not set up)
+  if "$bare/dev" </dev/null >"$log" 2>&1; then
+    fail "$v: ./dev without the setup succeeded"
+  fi
+  grep -q 'third-party/core2 is not checked out' "$log" && grep -q 'run ./dev setup$' "$log" ||
+    { cat "$log" >&2; fail "$v: ./dev without the setup gave no setup message"; }
   rm -rf "$bare"
 
   # Every preset through ./dev build (configures the first time), warning-free
@@ -270,6 +276,11 @@ assert any("third-party/core2/src/" in f for f in files), "no entries for core2"
   run "$v: ./dev clean release" "$dir/dev" clean release
   [ ! -e "$dir/build/cmake/release/$name" ] || fail "$v: ./dev clean release left build/cmake/release/$name"
   [ -x "$dir/build/cmake/debug/$name" ] || fail "$v: ./dev clean release removed the debug build"
+  # A configure that failed leaves CMakeCache.txt without build.ninja: the next
+  # ./dev build configures again instead of stopping on ninja's error.
+  rm "$dir/build/cmake/release/build.ninja"
+  run "$v: ./dev build release after a failed configure" "$dir/dev" build release
+  [ -x "$dir/build/cmake/release/$name" ] || fail "$v: ./dev build release did not configure again"
   echo "   ./dev: ok"
 }
 

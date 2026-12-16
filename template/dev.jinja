@@ -5,10 +5,12 @@
 #
 # At a terminal, a missing command or preset is asked for (Enter picks the
 # first). Elsewhere (editor tasks, scripts, Claude Code) it is never asked: no
-# command prints the help, and no preset means debug. build, run and docs
-# first check that the setup is done (the submodules, core2's settings for
-# this location), and offer to run it, or, away from a terminal, stop with
-# the fix.
+# command prints the help, and no preset means debug. ./dev alone, build, run
+# and docs first check that the setup is done (the submodules, core2's settings
+# for this location, the configured debug build). What setup can't fix itself
+# (a missing tool or library) stops them with the fix. Otherwise ./dev alone
+# runs the setup at a terminal, and build, run and docs offer to; away from a
+# terminal, they stop with the fix.
 set -eu
 cd "$(dirname "$0")"
 
@@ -17,7 +19,8 @@ presets="debug release lto instrument"
 
 usage() {
   cat <<EOF
-./dev                        pick a command (at a terminal; otherwise this help)
+./dev                        set up if needed, then pick a command (at a terminal;
+                             otherwise what the setup lacks, or this help)
 ./dev build [preset]         configure the preset if needed, then build it
 ./dev run [preset] [-- args] build, then run build/cmake/<preset>/$name with args
 ./dev docs                   build both references: docs/html/ and core2's docs/core2/html/
@@ -87,6 +90,36 @@ pick_preset() {
   fi
 }
 
+# The libraries the build needs, as pkg-config modules (CMakeLists.txt asks
+# pkg-config for the same). Add the modules of a library you add.
+libraries="{% if ui == "ncurses" %}ncursesw{% elif ui == "sdl3" %}sdl3{% elif ui == "imgui" and (imgui_backend == "sdl3_renderer" or imgui_backend == "sdl3_gpu") %}sdl3{% elif ui == "imgui" and imgui_backend == "glfw_opengl3" %}glfw3 gl{% elif ui == "imgui" %}glfw3 vulkan{% endif %}"
+
+# blockers: prints what `./dev setup` can't fix itself (a missing tool or
+# library), each with its fix; nothing when there is none.
+blockers() {
+  missing_tools=
+  for tool in git python3 cmake ninja clang++ clang-scan-deps doxygen${libraries:+ pkg-config}; do
+    command -v "$tool" >/dev/null 2>&1 || missing_tools="$missing_tools $tool"
+  done
+  [ -z "$missing_tools" ] || echo "tools not found:$missing_tools (README.md, \"Prerequisites\")"
+  if [ -n "$libraries" ] && command -v pkg-config >/dev/null 2>&1; then
+    absent=
+    for lib in $libraries; do
+      pkg-config --exists "$lib" || absent="$absent $lib"
+    done
+    [ -z "$absent" ] || echo "pkg-config cannot find:$absent (install their development files: README.md, \"Prerequisites\")"
+  fi
+}
+
+# stop_if_blocked: stops with what blocks the setup or the build, and the fix.
+stop_if_blocked() {
+  blocked=$(blockers)
+  [ -n "$blocked" ] || return 0
+  echo "./dev can't set up or build $name on this machine yet:" >&2
+  printf '%s\n' "$blocked" | sed 's/^/  - /' >&2
+  exit 1
+}
+
 # setup_missing: prints what `./dev setup` would fix, nothing when all is done.
 setup_missing() {
   [ -d .git ] || echo "no git repository"
@@ -102,11 +135,13 @@ setup_missing() {
       echo "core2's Claude Code settings point at another location (the project moved)"
     fi
   fi
+  [ -f build/cmake/debug/build.ninja ] || echo "the debug build is not configured"
 }
 
 # need_setup: before a build, the setup must be done. At a terminal, offers to
 # run it; elsewhere, stops with the fix.
 need_setup() {
+  stop_if_blocked
   missing_steps=$(setup_missing)
   [ -n "$missing_steps" ] || return 0
   echo "The setup is not complete:" >&2
@@ -122,7 +157,9 @@ need_setup() {
 
 configure() {
   # Configured once per preset; after that, a build reconfigures by itself.
-  [ -f "build/cmake/$1/CMakeCache.txt" ] || cmake --preset "$1"
+  # A configure that failed leaves CMakeCache.txt but no build.ninja, so the
+  # check is on build.ninja: the next run configures again and shows the error.
+  [ -f "build/cmake/$1/build.ninja" ] || cmake --preset "$1"
 }
 
 build() {
@@ -165,7 +202,7 @@ cmd_clean() {
     echo "build/ removed"
   else
     is_preset "$what" || die "unknown preset '$what' (presets: $presets, or all)"
-    [ -f "build/cmake/$what/CMakeCache.txt" ] || { echo "build/cmake/$what is not configured"; return 0; }
+    [ -f "build/cmake/$what/build.ninja" ] || { echo "build/cmake/$what is not configured"; return 0; }
     cmake --build --preset "$what" --target clean
   fi
 }
@@ -186,12 +223,8 @@ add_pinned() {
 }
 
 cmd_setup() {
-  # The tools, before anything is changed.
-  missing=
-  for tool in git python3 cmake ninja clang++ clang-scan-deps doxygen{% if ui != "plain" %} pkg-config{% endif %}; do
-    command -v "$tool" >/dev/null 2>&1 || missing="$missing $tool"
-  done
-  [ -z "$missing" ] || die "not found:$missing (see README.md, \"Prerequisites\")"
+  # The tools and libraries, before anything is changed.
+  stop_if_blocked
 
   [ -d .git ] || git init -q
 
@@ -230,6 +263,16 @@ with open(sys.argv[2], "w") as f:
 cmd=${1:-}
 [ $# -eq 0 ] || shift
 if [ -z "$cmd" ]; then
+  # No command: the setup first. What it can't fix stops here, with the fix.
+  stop_if_blocked
+  missing_steps=$(setup_missing)
+  if [ -n "$missing_steps" ]; then
+    echo "The setup is not complete:" >&2
+    printf '%s\n' "$missing_steps" | sed 's/^/  - /' >&2
+    interactive || die "run ./dev setup"
+    cmd_setup
+    exit 0
+  fi
   if interactive; then
     cmd=$(choose "Command" build run docs clean setup help)
   else
