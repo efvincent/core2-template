@@ -70,7 +70,7 @@ Copier asks the questions below, copies the files, then runs the new project's `
 | Question | Choices | Default |
 |---|---|---|
 | Project name | lowercase letters, digits and `-` | the destination folder's name |
-| core2 release tag to pin | `vX.Y.Z`, `v2.0.0` or later (core2 is CMake only since `v2.0.0`) | `v2.1.9`, the latest tag `check.sh` passed with |
+| core2 release tag to pin | `vX.Y.Z`, `v2.0.0` or later (core2 is CMake only since `v2.0.0`) | `v3.0.0`, the latest tag `check.sh` passed with |
 | core2 repository URL | | `git@github.com:efvincent/core2.git` |
 | UI | `plain`, `ncurses`, `sdl3`, `imgui` | `plain` |
 | ImGui backend (only for `imgui`) | `sdl3_renderer`, `sdl3_gpu`, `glfw_opengl3`, `glfw_vulkan` | `sdl3_renderer` |
@@ -91,6 +91,7 @@ Answer on the command line instead with `--data ui=sdl3` and the like, and `--de
 | `third-party/` | the core2 (and ImGui) submodules |
 | `dev` | the one command above (executable as generated) |
 | `README.md`, `docs/core2.md` | building, the editor, bumping the core2 pin, fixing core2 from the submodule |
+| `docs/core2-findings.md` | the log of where core2 fell short (missing utilities, weak APIs, doc gaps), which `CLAUDE.md` makes Claude's first priority; fixes go through core2's repo |
 | `docs/Doxyfile` | the project's reference (`docs/html/`), which fails on any warning and links core2's names into `docs/core2/html/` |
 | `CLAUDE.md`, `.claude/settings.json` | the working agreement (imports core2's style) and the sandbox, with core2's comment-only hook run from the submodule. Claude cannot change either, nor `src/`, the CMake build, `dev` or `.clang-tidy`: it offers patches in `proposals/` |
 | `.clang-tidy`, `third-party/.clang-tidy` | clang-tidy in core2's style (naming, trailing return types, initialized locals, bug patterns), run by clangd; off in the submodules |

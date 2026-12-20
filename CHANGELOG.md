@@ -10,8 +10,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `./dev` configures a preset when its `build.ninja` is missing, not its `CMakeCache.txt`. A configure that failed (a missing library, say) left the cache, and every later `./dev build` stopped on ninja's `loading 'build.ninja'` instead of showing CMake's error.
 
 ### Added
+- `CLAUDE.md` opens with "First priority: what this project teaches core2": Claude reports where core2 falls short (a missing utility, a weak API, an anti-pattern, a third-party library doing core2's job), unprompted, and logs it in the new `docs/core2-findings.md`. `docs/core2.md`, "Changing core2", says how an entry becomes a core2 fix and a pin bump. An existing project gets both through `copier update`.
 - `./dev` with no arguments checks the setup and, at a terminal, runs it when it isn't done; elsewhere it prints what is missing and exits 1. The setup check also covers the debug preset's `build.ninja`.
 - `./dev` (alone, `setup`, `build`, `run`, `docs`) checks the tools and asks pkg-config for the UI's libraries first, and stops naming what is missing. A project adds its own libraries to `libraries` in `dev`.
+
+### Changed
+- core2 `v3.0.0` is the default `core2_version`: `string::fromCStr`, `span::dup`, `HashMap::findOrInsert`, a variadic `hash::combine`, and `docs/style.md`'s rule that clients report what core2 lacks (since `v2.1.11`). `v3.0.0` is breaking for code that calls `hash::combine` with a non-integer, which the generated `main.cpp` doesn't. An existing project keeps its pin: bumping is in its `docs/core2.md`.
 
 ## [1.1.2] - 2026-11-30
 
