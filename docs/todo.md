@@ -1,6 +1,6 @@
 # To do
 
-The order of work from the handoff brief, with status (2026-11-30, after `v1.1.2`).
+The order of work from the handoff brief, with status (2026-12-20, after `v1.2.0`).
 
 1. [x] This repo's `CLAUDE.md`, `README.md` and `docs/`, carrying over the brief's decisions.
    - [ ] The author deletes the brief, `~/code/cpp/core2/proposals/core2-template-brief.md` (git-ignored in core2; everything in it is now here). Still there on 2026-10-31.
@@ -35,7 +35,7 @@ The order of work from the handoff brief, with status (2026-11-30, after `v1.1.2
     - [x] Existing clients (c2app1, c2app3, ...): the block by hand or through `copier update`, the pin at `v2.1.9`, then `cmake --preset <p> --fresh` for each configured preset. Done by the author (2026-11-30).
     - [x] core2's getting-started guide still showed cargo-generate: `proposals/core2-getting-started-copier.md`, done in a core2 session (2026-11-30).
 
-15. [x] Clients log what core2 lacks (from core2 `2.1.11`, 2026-12-12; on `feature/core2-findings`, 2026-12-20, decision 19). core2's `docs/style.md`, which every generated `CLAUDE.md` imports, now has "Clients report what core2 lacks". vulcore2 went further and made it the first section of its `CLAUDE.md`, with a findings log, and its first four findings became core2 `2.2.0`. A generated project should start that way:
+15. [x] Clients log what core2 lacks (from core2 `2.1.11`, 2026-12-12; released in `v1.2.0`, 2026-12-20, decision 19). core2's `docs/style.md`, which every generated `CLAUDE.md` imports, now has "Clients report what core2 lacks". vulcore2 went further and made it the first section of its `CLAUDE.md`, with a findings log, and its first four findings became core2 `2.2.0`. A generated project should start that way:
     - [x] The client's `CLAUDE.md`: a section at the top, adapted from vulcore2's (`<project>` for the name; "(below)" points at the client's `third-party/` rules; done, with a `## Who writes what` heading after it over the author-owned files):
       ```markdown
       ## First priority: what this project teaches core2
@@ -51,7 +51,10 @@ The order of work from the handoff brief, with status (2026-11-30, after `v1.1.2
       ```
     - [x] A generated `docs/core2-findings.md` with no entries: a title, one paragraph (what goes here, the rule's section in `CLAUDE.md`, fixes through core2's repo, then a pin bump that removes the stand-ins), the status legend (**open**, **raised** in core2's `docs/todo.md` or on a branch, **fixed in `vX.Y.Z`** once the pin has it and the stand-in is gone, **candidate** for one seen coming but not hit yet; fixed entries are kept a release or two), and "Found against core2 `vX.Y.Z`" with the generated pin. Entries are `## F<n>. <title>`, then a line with **Kind**, **Module** and **Status**, then **Where**, **What happened** and **Proposal**.
     - [x] The client's `docs/core2.md`, "Changing core2": a fix usually starts from a findings entry. A core2 session started in `third-party/core2` reads the client's log only when the author points it there, records the entries it takes up in core2's `docs/todo.md`, and the client updates their status when it bumps its pin.
-    - [x] The default `core2_version`: `v3.0.0` (core2 released vulcore2's findings as a major, not `2.2.0`). `CORE2_DIR=~/code/cpp/core2 CORE2_VERSION=v3.0.0 ./check.sh plain` passed (2026-12-20); the other six variants have not run on it.
+    - [x] The default `core2_version`: `v3.0.0` (core2 released vulcore2's findings as a major, not `2.2.0`). `CORE2_DIR=~/code/cpp/core2 CORE2_VERSION=v3.0.0 ./check.sh plain` passed (2026-12-20).
+    - [ ] `./check.sh` for all seven variants on `v3.0.0`, from the default SSH `core2_url` (the sandbox hides `~/.ssh`, so only `plain` from the local clone ran). About five minutes; the author runs it, or asks for it.
+
+16. [x] `./dev` checks the setup, the tools and the UI's libraries first, and configures a preset until its `build.ninja` exists (`7f56c39`, released in `v1.2.0`).
 
 ## Open questions
 None.
