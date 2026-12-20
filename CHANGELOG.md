@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-20
+
 ### Fixed
 - `./dev` configures a preset when its `build.ninja` is missing, not its `CMakeCache.txt`. A configure that failed (a missing library, say) left the cache, and every later `./dev build` stopped on ninja's `loading 'build.ninja'` instead of showing CMake's error.
 
@@ -56,7 +58,8 @@ The first release, and the first as a Copier template (decision 14). Before it, 
 ### Removed
 - `cargo-generate.toml`, `post.rhai` and the self-deleting `setup.sh`.
 
-[Unreleased]: https://github.com/efvincent/core2-template/compare/v1.1.2...HEAD
+[Unreleased]: https://github.com/efvincent/core2-template/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/efvincent/core2-template/compare/v1.1.2...v1.2.0
 [1.1.2]: https://github.com/efvincent/core2-template/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/efvincent/core2-template/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/efvincent/core2-template/compare/v1.0.0...v1.1.0
