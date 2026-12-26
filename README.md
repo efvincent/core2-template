@@ -48,7 +48,7 @@ The UI libraries, only for the UI you pick:
 | `imgui` + `glfw_opengl3` | `glfw3`, `gl` | `glfw`, `libglvnd` |
 | `imgui` + `glfw_vulkan` | `glfw3`, `vulkan` | `glfw`, `vulkan-icd-loader`, `vulkan-headers` |
 
-`imgui` also clones Dear ImGui from GitHub over HTTPS. `./dev setup` names any missing tool before it changes anything.
+`imgui` also clones Dear ImGui from GitHub over HTTPS. `./dev setup` names any missing tool, and a clang or Doxygen that is too old, before it changes anything.
 
 ### VSCodium
 Install VSCodium (`yay -S vscodium-bin`, or any AUR helper), then the three extensions the project recommends, from Open VSX (VSCodium's marketplace):
@@ -85,7 +85,7 @@ Copier asks the questions below, copies the files, then runs the new project's `
 
 Answer on the command line instead with `--data ui=sdl3` and the like, and `--defaults` for the rest. From a local clone: `copier copy --trust ~/code/cpp/core2-template my-app` (uncommitted changes in the clone are included).
 
-`./dev` is the project's one command: `build [preset]`, `run [preset] [-- args]`, `docs`, `clean`, `setup`, `help`, asking for what is missing at a terminal and never elsewhere. `./dev setup` is the step to rerun after a fresh clone of the project (`build`, `run` and `docs` notice and offer it), and it is safe to rerun: it checks for the tools it needs first, adds missing submodules (core2, and for `imgui` Dear ImGui `v1.92.8`) at their recorded pins and never moves one, writes core2's git-ignored `.claude/settings.local.json` (so a Claude Code session in the submodule can commit), builds the debug preset, and builds core2's reference.
+`./dev` is the project's one command: `build [preset]`, `run [preset] [-- args]`, `docs`, `clean`, `setup`, `help`, asking for what is missing at a terminal and never elsewhere. `./dev setup` is the step to rerun after a fresh clone of the project (`build`, `run` and `docs` notice and offer it), and it is safe to rerun: it checks for the tools it needs first (clang's and Doxygen's versions too), adds missing submodules (core2, and for `imgui` Dear ImGui `v1.92.8`) at their recorded pins and never moves one, writes core2's git-ignored `.claude/settings.local.json` (so a Claude Code session in the submodule can commit), builds the debug preset, and builds core2's reference.
 
 ### Later template changes
 `copier update` in the project merges what changed in the template since the project was generated (it needs a clean, committed work tree). It does not rerun `./dev setup` and does not move the core2 pin; bumping core2 is in the project's `docs/core2.md`.

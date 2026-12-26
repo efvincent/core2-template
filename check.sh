@@ -95,6 +95,14 @@ run_window() {
   window_note=" (window up after $((tenths / 10)).$((tenths % 10))s)"
 }
 
+# fake_tool <name> <version line>: a <name> in $fakes that only reports a version.
+fakes=$out/fakes
+fake_tool() {
+  mkdir -p "$fakes"
+  printf '#!/bin/sh\necho "%s"\n' "$2" >"$fakes/$1"
+  chmod +x "$fakes/$1"
+}
+
 check_variant() {
   v=$1
   backend=
@@ -113,7 +121,7 @@ check_variant() {
   set -- --data project_name="$name" --data ui="$ui" --data core2_url="$core2" --data core2_version="$version"
   if [ -n "$backend" ]; then set -- "$@" --data imgui_backend="$backend"; fi
   run "$v: copier copy" copier copy --trust --defaults --no-cleanup --vcs-ref=HEAD "$@" "$here" "$dir"
-  if grep -n -e ': warning:' -e 'CMake Warning' "$log"; then
+  if grep -n -e ': warning:' -e 'CMake Warning' -e '^Note: clangd' "$log"; then
     fail "$v: copier copy (./dev setup) printed warnings"
   fi
   # ./dev setup (Copier's task) built debug, so the editor works on first open
@@ -166,8 +174,23 @@ assert fs == { "allowWrite": [g], "denyWrite": [g + "/hooks", g + "/config"] }, 
   [ -f "$dir/docs/core2/core2.tag" ] || fail "$v: ./dev setup did not write docs/core2/core2.tag"
   git -C "$dir" check-ignore -q docs/core2 || fail "$v: docs/core2 is not git-ignored"
 
-  # ./dev setup again (after a clone, or to repair): succeeds, keeps the pin
-  run "$v: ./dev setup rerun" "$dir/dev" setup
+  # Tools too old, or from two LLVMs: ./dev setup stops and names them (#11)
+  fake_tool doxygen "1.9.8"
+  fake_tool clang++ "Ubuntu clang version 22.1.8 (++20260101)"
+  if PATH="$fakes:$PATH" "$dir/dev" setup </dev/null >"$log" 2>&1; then
+    fail "$v: ./dev setup with an old clang++ and doxygen succeeded"
+  fi
+  grep -qF 'tools too old: clang++ 22.1.8 (needs 23), doxygen 1.9.8 (needs 1.17)' "$log" &&
+    grep -q "clang-scan-deps .* is not from clang++'s LLVM (22.1.8)" "$log" ||
+    { cat "$log" >&2; fail "$v: ./dev setup did not name the old tools"; }
+  rm -r "$fakes"
+
+  # ./dev setup again (after a clone, or to repair): succeeds, keeps the pin.
+  # With another LLVM's clangd, which gets a note only.
+  fake_tool clangd "clangd version 22.1.8"
+  run "$v: ./dev setup rerun" env PATH="$fakes:$PATH" "$dir/dev" setup
+  grep -q "^Note: clangd 22.1.8 can't read" "$log" || { cat "$log" >&2; fail "$v: no note for another LLVM's clangd"; }
+  rm -r "$fakes"
   pinned=$(git -C "$dir/third-party/core2" describe --tags --exact-match 2>/dev/null || true)
   [ "$pinned" = "$version" ] || fail "$v: ./dev setup rerun moved third-party/core2 to '$pinned'"
 

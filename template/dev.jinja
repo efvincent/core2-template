@@ -8,7 +8,7 @@
 # command prints the help, and no preset means debug. ./dev alone, build, run
 # and docs first check that the setup is done (the submodules, core2's settings
 # for this location, the configured debug build). What setup can't fix itself
-# (a missing tool or library) stops them with the fix. Otherwise ./dev alone
+# (a missing or too old tool, a missing library) stops them with the fix. Otherwise ./dev alone
 # runs the setup at a terminal, and build, run and docs offer to; away from a
 # terminal, they stop with the fix.
 set -eu
@@ -94,20 +94,74 @@ pick_preset() {
 # pkg-config for the same). Add the modules of a library you add.
 libraries="{% if ui == "ncurses" %}ncursesw{% elif ui == "sdl3" %}sdl3{% elif ui == "imgui" and (imgui_backend == "sdl3_renderer" or imgui_backend == "sdl3_gpu") %}sdl3{% elif ui == "imgui" and imgui_backend == "glfw_opengl3" %}glfw3 gl{% elif ui == "imgui" %}glfw3 vulkan{% endif %}"
 
-# blockers: prints what `./dev setup` can't fix itself (a missing tool or
-# library), each with its fix; nothing when there is none.
+# The oldest versions that work (README.md, "Prerequisites").
+min_clang=23
+min_doxygen=1.17
+
+# version_of <tool>: the version it reports, such as 23.1.7; nothing when it is
+# missing or reports none.
+version_of() {
+  "$1" --version 2>/dev/null | sed -n 's/^[^0-9]*\([0-9][0-9.]*\).*/\1/p' | sed 1q
+}
+
+# older_than <version> <minimum>: compares the numbers between the dots, as many
+# as the minimum has (1.9.8 is older than 1.17; 1.17.0 is not).
+older_than() {
+  have=$1.
+  need=$2.
+  while [ -n "$need" ]; do
+    h=${have%%.*}
+    n=${need%%.*}
+    have=${have#*.}
+    need=${need#*.}
+    [ "${h:-0}" -ge "$n" ] || return 0
+    [ "${h:-0}" -eq "$n" ] || return 1
+  done
+  return 1
+}
+
+# check_version <tool> <minimum>: adds a tool that is too old to $old_tools. One
+# that reports no version is let through: the build will tell.
+check_version() {
+  found=$(version_of "$1")
+  if [ -n "$found" ] && older_than "$found" "$2"; then
+    old_tools="$old_tools${old_tools:+, }$1 $found (needs $2)"
+  fi
+}
+
+# blockers: prints what `./dev setup` can't fix itself (a missing or too old
+# tool, a missing library), each with its fix; nothing when there is none.
 blockers() {
   missing_tools=
   for tool in git python3 cmake ninja clang++ clang-scan-deps doxygen${libraries:+ pkg-config}; do
     command -v "$tool" >/dev/null 2>&1 || missing_tools="$missing_tools $tool"
   done
   [ -z "$missing_tools" ] || echo "tools not found:$missing_tools (README.md, \"Prerequisites\")"
+  old_tools=
+  check_version clang++ "$min_clang"
+  check_version doxygen "$min_doxygen"
+  [ -z "$old_tools" ] || echo "tools too old: $old_tools (README.md, \"Prerequisites\")"
+  # clang-scan-deps finds the modules' imports for clang++: both from one LLVM.
+  clang=$(version_of clang++)
+  scan=$(version_of clang-scan-deps)
+  if [ -n "$clang" ] && [ -n "$scan" ] && [ "${scan%%.*}" != "${clang%%.*}" ]; then
+    echo "clang-scan-deps $scan is not from clang++'s LLVM ($clang): put both from the same one first on PATH"
+  fi
   if [ -n "$libraries" ] && command -v pkg-config >/dev/null 2>&1; then
     absent=
     for lib in $libraries; do
       pkg-config --exists "$lib" || absent="$absent $lib"
     done
     [ -z "$absent" ] || echo "pkg-config cannot find:$absent (install their development files: README.md, \"Prerequisites\")"
+  fi
+}
+
+# note_clangd: clangd is only for the editor, so another LLVM's is a note.
+note_clangd() {
+  clang=$(version_of clang++)
+  clangd=$(version_of clangd)
+  if [ -n "$clang" ] && [ -n "$clangd" ] && [ "${clangd%%.*}" != "${clang%%.*}" ]; then
+    echo "Note: clangd $clangd can't read the module files of clang++ $clang, so the editor won't resolve \`import core;\`. Put clang++'s own clangd first on PATH." >&2
   fi
 }
 
@@ -225,6 +279,7 @@ add_pinned() {
 cmd_setup() {
   # The tools and libraries, before anything is changed.
   stop_if_blocked
+  note_clangd
 
   [ -d .git ] || git init -q
 
