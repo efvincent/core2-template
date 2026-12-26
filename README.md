@@ -14,7 +14,7 @@ Checked on Arch Linux; the package names below are Arch's. [Ubuntu 24.04](#ubunt
 | git, and SSH access to core2's repository | the submodules; core2 is private | 2.56 | `git` |
 | clang 23 with `clang-scan-deps`, `clangd` and `clang-tidy` of the same LLVM | C++26 modules; clangd must match the compiler | 23.1 | `clang` |
 | `llvm-ar`, `llvm-ranlib` | the `lto` preset | 23.1 | `llvm` |
-| CMake 3.30 or later | the build | 4.5 | `cmake` |
+| CMake 3.30 or later (3.30.5 is known to fail: #8) | the build | 4.5 | `cmake` |
 | Ninja | the presets' generator | 1.13 | `ninja` |
 | Doxygen 1.17 or later | core2's reference and the project's; older ones warn on core2's docs | 1.18 | `doxygen` |
 | `pkg-config` | finding the UI libraries (every UI but `plain`) | 3.0 | `pkgconf` |
@@ -140,7 +140,8 @@ Each release is a tag `vX.Y.Z` on `main`; [CHANGELOG.md](CHANGELOG.md) lists wha
 ## Working on the template
 - [docs/design.md](docs/design.md): how it works, and why.
 - [docs/decisions.md](docs/decisions.md): the decisions, with dates.
-- [docs/todo.md](docs/todo.md): status and open work.
+- [Issues](https://github.com/efvincent/core2-template/issues): open work, the only backlog.
+- [docs/todo.md](docs/todo.md): status, and notes for a session.
 
 `./check.sh plain` (or `./check.sh` for all seven variants, about five minutes) generates the variants into a temp dir with Copier, from the working tree, which runs `./dev setup`. Then for every preset it configures, builds (any compiler or CMake warning fails it) and runs the binaries that can run headless. It also checks the generated tree, `./dev` (executable, its help and errors away from a terminal, the setup check, `clean`), a second `./dev setup` (the pin stays), `build/cmake/debug/compile_commands.json` where clangd looks, the message when the submodule is missing, that the core2 submodule stays clean, core2's reference, and the project's `docs` target with its links into core2's. Environment:
 - `CORE2_VERSION=vX.Y.Z`: check another core2 tag. When it passes, bump the default of `core2_version` in `copier.yml`, and the facts in `docs/` and this README.
