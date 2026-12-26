@@ -16,7 +16,7 @@ Checked on Arch Linux; the package names below are Arch's. Another distribution 
 | `llvm-ar`, `llvm-ranlib` | the `lto` preset | 23.1 | `llvm` |
 | CMake 3.30 or later | the build | 4.5 | `cmake` |
 | Ninja | the presets' generator | 1.13 | `ninja` |
-| Doxygen | core2's reference and the project's | 1.18 | `doxygen` |
+| Doxygen 1.17 or later | core2's reference and the project's; older ones warn on core2's docs | 1.18 | `doxygen` |
 | `pkg-config` | finding the UI libraries (every UI but `plain`) | 3.0 | `pkgconf` |
 | GitHub CLI, logged in (`gh auth login`) | Claude files what core2 lacks as issues in core2's repo; nothing else needs it | 2.108 | `github-cli` |
 | VSCodium (or VS Code) | the editor the project is set up for | 1.143 | AUR `vscodium-bin` |
@@ -29,6 +29,13 @@ ssh -T git@github.com    # must greet you by your GitHub name: core2 is cloned o
 ```
 
 Without an SSH key on GitHub, make one (`ssh-keygen -t ed25519`) and add `~/.ssh/id_ed25519.pub` under GitHub's *Settings, SSH and GPG keys*. Your account needs read access to `efvincent/core2`. `uv tool install copier` works in place of pipx.
+
+When the distribution's Doxygen is older than 1.17, use the upstream binary:
+
+```sh
+curl -fLO https://github.com/doxygen/doxygen/releases/download/Release_1_18_0/doxygen-1.18.0.linux.bin.tar.gz
+tar xzf doxygen-1.18.0.linux.bin.tar.gz && sudo install -m 755 doxygen-1.18.0/bin/doxygen /usr/local/bin/doxygen
+```
 
 The UI libraries, only for the UI you pick:
 

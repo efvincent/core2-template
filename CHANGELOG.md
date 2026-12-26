@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 - `./dev docs` rebuilds every page in `docs/` each time. After the first build it skipped them all, and `README.md`'s links to them warned: Doxygen followed the link `docs/html/docs` back into `docs/` and excluded what it found (`EXCLUDE_SYMLINKS` in `docs/Doxyfile`, #7).
+- `README.md` names the oldest Doxygen that works, 1.17. Older ones print warnings on core2's docs (#9).
 
 ## [1.2.0] - 2026-12-20
 
