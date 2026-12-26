@@ -13,7 +13,7 @@ Except the controls: this `CLAUDE.md` and `.claude/` (the sandbox and permission
 This repo's `.claude/settings.json` runs every Bash command in Claude Code's sandbox (`failIfUnavailable`, no unsandboxed commands): writes only inside this repo and `$TMPDIR`, never to `CLAUDE.md` or `.claude/`, network only to `github.com` (core2 over SSH, ImGui over HTTPS). It also denies the edit tools on `CLAUDE.md` and `.claude/`. `check.sh` works there: its temp dir is under `$TMPDIR`. The sandbox mounts `/dev/null` over some dotfiles in the repo (`.bashrc`, `.gitconfig`, `.mcp.json`, parts of `.claude/`, ...); `.gitignore` lists them so Copier's `git add -A` of the working tree skips them. Never edit `~/code/cpp/core2`: the sandbox would refuse anyway.
 
 ## How the template works
-Read [docs/design.md](docs/design.md) before changing the template: layout, questions, what Copier and `./dev` do, the client's CMake build and settings, and why. The decisions and their dates are in [docs/decisions.md](docs/decisions.md); open work is in [docs/todo.md](docs/todo.md).
+Read [docs/design.md](docs/design.md) before changing the template: layout, questions, what Copier and `./dev` do, the client's CMake build and settings, and why. The decisions and their dates are in [docs/decisions.md](docs/decisions.md); open work is in [the issues](https://github.com/efvincent/core2-template/issues), and the status in [docs/todo.md](docs/todo.md).
 
 Short version:
 - `copier copy --trust gh:efvincent/core2-template <dir>` (or `copier copy --trust . <dir>` locally, working tree included) asks the questions in `copier.yml` and renders `template/` (`_subdirectory`). Only `*.jinja` files are rendered; the rest, the C++ sources included, are copied as is (`{{` is valid C++).
@@ -29,8 +29,12 @@ Short version:
 ## Changes to core2
 Never edit `~/code/cpp/core2` from here. If the template needs a core2 change, say so and describe it; it goes through core2's own session and gate (branch, tests, review, release, tag).
 
-## Proposals for other projects
-A suggestion for another project (core2, a generated client, ...) goes in `proposals/` as `<project>-<proposal>.md`, for example `proposals/core2-clang-tidy.md`: what to change, why, and the evidence (file and line, commands to reproduce). The other project's own session acts on it.
+## Issues
+GitHub issues are the only backlog (decision 21).
+- A shortcoming or a future change to the template is an issue in this repo. Claude searches the open and closed ones first, then files a new one or comments on the one that covers it. `docs/`, code comments and `proposals/` never hold a backlog item: they point to the issue by number (`#8`).
+- A change another project needs (core2, a client with a repo) is an issue in that project's repo: what to change, why, and the evidence (file and line, commands to reproduce). That project's own session acts on it.
+- This repo is public and core2 is private: nothing private from core2 goes in an issue here.
+- An issue is a proposal, not permission: the author picks what comes next. The PR text says `Closes #N` for each issue the branch settles.
 
 ## Style
 - C++ in `template/*src*/` follows core2's `docs/style.md` (`~/code/cpp/core2/docs/style.md`): Orthodox / Handmade C++26, trailing return types, 2-space indent, no STD, RAII, RTTI or exceptions; C headers for ncurses, SDL3, GLFW are fine.
