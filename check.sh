@@ -131,7 +131,7 @@ check_variant() {
     fail "$v: .jinja files left over"
   fi
   [ "$(find "$dir" -maxdepth 1 -name '*src*')" = "$dir/src" ] || fail "$v: not exactly one src/"
-  for f in CLAUDE.md README.md CMakeLists.txt CMakePresets.json .gitignore docs/core2.md docs/core2-findings.md docs/Doxyfile src/main.cpp \
+  for f in CLAUDE.md README.md CMakeLists.txt CMakePresets.json .gitignore docs/core2.md docs/Doxyfile src/main.cpp \
            dev .copier-answers.yml .claude/settings.json \
            .vscode/settings.json .vscode/launch.json .vscode/tasks.json .vscode/extensions.json; do
     [ -f "$dir/$f" ] || fail "$v: $f is missing"

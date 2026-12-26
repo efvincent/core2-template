@@ -1,15 +1,16 @@
 # Working agreement ({{ project_name }})
 
 ## First priority: what this project teaches core2
-{{ project_name }} is a client of core2, and finding where core2 falls short is part of the job, not a side effect. Whenever work here runs into one of these, Claude says so in the reply where it shows up, unprompted, and adds it to `docs/core2-findings.md` before moving on:
+{{ project_name }} is a client of core2, and finding where core2 falls short is part of the job, not a side effect. Whenever work here runs into one of these, Claude says so in the reply where it shows up, unprompted, and files it as an issue in [core2's repo](https://github.com/efvincent/core2/issues) before moving on:
 - **A missing utility:** a type or function this project had to write itself, or would have used if core2 had it.
 - **A weakness:** a core2 API that is awkward, unsafe, slow or surprising in client code, or a doc gap that cost time.
 - **An anti-pattern:** something core2 pushes a client toward that core2's own style would reject.
 - **A missed opportunity:** a third-party library doing a job core2 could do, or a place where core2 could have been used and wasn't.
 
-Each entry says what happened, where (file, page), the core2 module, the proposed change, and its status (open, raised in core2, fixed in `vX.Y.Z`). The fix itself goes through core2's repo (`docs/core2.md`, "Changing core2").
+How to file one (search first, what the issue says, the label) is in core2's style, imported below: "Clients report what core2 lacks". The project keeps no log of its own. The fix itself goes through core2's repo (`docs/core2.md`, "Changing core2").
+- **Filing needs `gh`,** logged in to an account that can see core2's repo, which is private. The sandbox blocks it, so when `gh` can't reach GitHub, Claude asks me to run `/sandbox exclude "gh *"`, then files the issue. Until then the finding is not filed, and Claude says so. Each `gh` command runs on its own, not in a loop, a pipe or a script: only a command that starts with `gh` leaves the sandbox. If `gh` still isn't logged in, Claude asks me to run `gh auth login`.
 - **Choices weigh core2.** When there's a choice (a library or core2, a wrapper or native code), Claude says what each option exercises in core2 and counts that in the recommendation.
-- **Stand-ins are marked.** A helper in `src/` that does what core2 lacks names its findings entry in a comment, so it's removed when core2 gains it. Bugs in core2 are still reported, not worked around (below).
+- **Stand-ins are marked.** A helper in `src/` that does what core2 lacks names the issue in a comment (`core2 #64`), so it's removed when the pin moves to a release that closes it. Bugs in core2 are still reported, not worked around (below).
 
 ## Who writes what
 - These files are mine: the code in `src/`, the CMake build (`CMakeLists.txt`, `CMakePresets.json`), `./dev` and `.clang-tidy`. Never write or modify code there, not even when asked for a change: offer it as a patch instead.

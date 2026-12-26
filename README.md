@@ -18,6 +18,7 @@ Checked on Arch Linux; the package names below are Arch's. Another distribution 
 | Ninja | the presets' generator | 1.13 | `ninja` |
 | Doxygen | core2's reference and the project's | 1.18 | `doxygen` |
 | `pkg-config` | finding the UI libraries (every UI but `plain`) | 3.0 | `pkgconf` |
+| GitHub CLI, logged in (`gh auth login`) | Claude files what core2 lacks as issues in core2's repo; nothing else needs it | 2.108 | `github-cli` |
 | VSCodium (or VS Code) | the editor the project is set up for | 1.143 | AUR `vscodium-bin` |
 
 ```sh
@@ -70,7 +71,7 @@ Copier asks the questions below, copies the files, then runs the new project's `
 | Question | Choices | Default |
 |---|---|---|
 | Project name | lowercase letters, digits and `-` | the destination folder's name |
-| core2 release tag to pin | `vX.Y.Z`, `v2.0.0` or later (core2 is CMake only since `v2.0.0`) | `v3.0.0`, the latest tag `check.sh` passed with |
+| core2 release tag to pin | `vX.Y.Z`, `v2.0.0` or later (core2 is CMake only since `v2.0.0`) | `v3.0.1`, the latest tag `check.sh` passed with |
 | core2 repository URL | | `git@github.com:efvincent/core2.git` |
 | UI | `plain`, `ncurses`, `sdl3`, `imgui` | `plain` |
 | ImGui backend (only for `imgui`) | `sdl3_renderer`, `sdl3_gpu`, `glfw_opengl3`, `glfw_vulkan` | `sdl3_renderer` |
@@ -91,9 +92,8 @@ Answer on the command line instead with `--data ui=sdl3` and the like, and `--de
 | `third-party/` | the core2 (and ImGui) submodules |
 | `dev` | the one command above (executable as generated) |
 | `README.md`, `docs/core2.md` | building, the editor, bumping the core2 pin, fixing core2 from the submodule |
-| `docs/core2-findings.md` | the log of where core2 fell short (missing utilities, weak APIs, doc gaps), which `CLAUDE.md` makes Claude's first priority; fixes go through core2's repo |
 | `docs/Doxyfile` | the project's reference (`docs/html/`), which fails on any warning and links core2's names into `docs/core2/html/` |
-| `CLAUDE.md`, `.claude/settings.json` | the working agreement (imports core2's style) and the sandbox, with core2's comment-only hook run from the submodule. Claude cannot change either, nor `src/`, the CMake build, `dev` or `.clang-tidy`: it offers patches in `proposals/` |
+| `CLAUDE.md`, `.claude/settings.json` | the working agreement (imports core2's style; its first priority is to file where core2 falls short as issues in core2's repo) and the sandbox, with core2's comment-only hook run from the submodule. Claude cannot change either, nor `src/`, the CMake build, `dev` or `.clang-tidy`: it offers patches in `proposals/` |
 | `.clang-tidy`, `third-party/.clang-tidy` | clang-tidy in core2's style (naming, trailing return types, initialized locals, bug patterns), run by clangd; off in the submodules |
 | `.vscode/` | clangd (reading `build/cmake/debug/compile_commands.json`), CMake Tools on the presets, CodeLLDB (F5), build tasks, recommended extensions; for VS Code and VSCodium |
 | `.copier-answers.yml` | the answers, for `copier update` |

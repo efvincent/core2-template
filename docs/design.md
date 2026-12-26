@@ -20,7 +20,7 @@ core2-template/
     CMakeLists.txt.jinja        on core2's core2::core2 target (only the chosen UI's block), docs and core2_docs
     CMakePresets.json           debug, release, lto, instrument
     README.md.jinja             the client's README
-    docs/                       the client's docs: core2.md.jinja, core2-findings.md.jinja, and Doxyfile.jinja for the `docs` target
+    docs/                       the client's docs: core2.md.jinja, and Doxyfile.jinja for the `docs` target
     {% if variant == '<variant>' %}src{% endif %}/main.cpp
                                 one per variant: plain, ncurses, sdl3, imgui-sdl3_renderer,
                                 imgui-sdl3_gpu, imgui-glfw_opengl3, imgui-glfw_vulkan
@@ -32,7 +32,7 @@ In `copier.yml`.
 | Name | Values | Default | Notes |
 |---|---|---|---|
 | `project_name` | `^[a-z][a-z0-9-]*$` (the validator) | the destination folder's name | Names the CMake project, the target and the binary `build/cmake/<preset>/<project_name>`; with `-` as `_`, the client's module namespace. |
-| `core2_version` | `vX.Y.Z`, major 2 or later (the validator) | `v3.0.0` | The core2 tag to pin; an older tag is rejected at generate time, `--data` included. The default is the tag `check.sh` last passed with. `v2.0.0` is the oldest the generated project fits: its build is CMake only, as core2's is since `v2.0.0` (`v1.1.0` has the CMake target, `v1.2.0` the link-time `NDEBUG` check the docs describe, and both still ship make); its settings name core2's CMake build, and the hook that guards the client's `CMakeLists.txt` is `v2.0.0`'s. |
+| `core2_version` | `vX.Y.Z`, major 2 or later (the validator) | `v3.0.1` | The core2 tag to pin; an older tag is rejected at generate time, `--data` included. The default is the tag `check.sh` last passed with. `v2.0.0` is the oldest the generated project fits: its build is CMake only, as core2's is since `v2.0.0` (`v1.1.0` has the CMake target, `v1.2.0` the link-time `NDEBUG` check the docs describe, and both still ship make); its settings name core2's CMake build, and the hook that guards the client's `CMakeLists.txt` is `v2.0.0`'s. |
 | `core2_url` | git URL or path | `git@github.com:efvincent/core2.git` | Private repo, so SSH. `check.sh` uses it too, unless `CORE2_DIR` names a local clone. |
 | `ui` | `plain`, `ncurses`, `sdl3`, `imgui` | `plain` | |
 | `imgui_backend` | `sdl3_renderer`, `sdl3_gpu`, `glfw_opengl3`, `glfw_vulkan` | `sdl3_renderer` | Asked only when `ui == 'imgui'` (`when`). |
@@ -108,7 +108,7 @@ Since 2026-11-17 (decision 15). One POSIX `sh` script at the client's root, rend
 
 ## The client's Claude Code setup
 Mirrors core2's (core2's `docs/claude.md`, "In client projects"):
-- `CLAUDE.md` opens with "First priority: what this project teaches core2" (decision 19), adapted from vulcore2's: Claude reports where core2 falls short, unprompted, and logs it in `docs/core2-findings.md`, generated empty with the status legend, the entry format and the pin it was generated against. core2's `docs/style.md` (`v2.1.11` and later), which `CLAUDE.md` imports, states the same rule briefly; the section makes it the client's first concern. The client's `docs/core2.md`, "Changing core2", says how an entry goes through core2 and comes back as a pin bump.
+- `CLAUDE.md` opens with "First priority: what this project teaches core2" (decision 20): Claude reports where core2 falls short, unprompted, and files it as an issue in core2's repo; the project keeps no log. How to file is in core2's `docs/style.md` (`v3.0.1` and later), which `CLAUDE.md` imports, so the section only adds the priority and the access: core2 is private and the sandbox blocks `gh`, so Claude asks the author for `/sandbox exclude "gh *"` when `gh` can't reach GitHub. That setting goes to the git-ignored `.claude/settings.local.json`, so each clone asks once; the template does not ship it, since taking `gh` out of the sandbox is the author's choice. The client's `docs/core2.md`, "Changing core2", says how a fix comes back as a pin bump.
 - `CLAUDE.md`: the author writes `src/`, the CMake build (`CMakeLists.txt`, `CMakePresets.json`), `./dev` and `.clang-tidy`; Claude writes `docs/` and offers changes to the author's files as patches: C++ in chat for the author to type, or files in `proposals/`; the code has no line numbers, and each patch names the file, the lines and a couple of unchanged lines of context.
 - `CLAUDE.md` and `.claude/` are the author's controls and are never edited (decision 15): a change is a patch file in `proposals/` (a unified diff, checked with `git apply --check`) with the command to apply it, as in core2 and in this repo, whose own `CLAUDE.md` and `.claude/` are protected the same way. Nobody edits `third-party/`. The style is imported with `@third-party/core2/docs/style.md`, so it follows the pin.
 - `CLAUDE.md` scopes its `third-party/` rules to sessions started at the client's root (decision 11). Claude Code also loads it in a session started in `third-party/core2`, because it is in a parent directory; without the scope line it would forbid the core2 work that session is for.
