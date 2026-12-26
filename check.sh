@@ -112,7 +112,7 @@ check_variant() {
 
   set -- --data project_name="$name" --data ui="$ui" --data core2_url="$core2" --data core2_version="$version"
   if [ -n "$backend" ]; then set -- "$@" --data imgui_backend="$backend"; fi
-  run "$v: copier copy" copier copy --trust --defaults --vcs-ref=HEAD "$@" "$here" "$dir"
+  run "$v: copier copy" copier copy --trust --defaults --no-cleanup --vcs-ref=HEAD "$@" "$here" "$dir"
   if grep -n -e ': warning:' -e 'CMake Warning' "$log"; then
     fail "$v: copier copy (./dev setup) printed warnings"
   fi
