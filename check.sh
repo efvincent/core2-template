@@ -269,6 +269,14 @@ assert any("third-party/core2/src/" in f for f in files), "no entries for core2"
   grep -q 'href="docs/core2/html/index.html"' "$dir/docs/html/index.html" || fail "$v: docs/html/index.html has no link to core2's reference"
   [ -f "$dir/docs/html/docs/core2/html/index.html" ] || fail "$v: the link to core2's reference does not resolve from docs/html/"
   grep -q 'href="docs/core2/html/index.html"' "$dir/README.md" || grep -q '](docs/core2/html/index.html)' "$dir/README.md" || fail "$v: README.md has no link to core2's reference"
+  # A rebuild sees an edited page in docs/: Doxygen must not follow the link
+  # docs/html/docs -> docs/ when it expands EXCLUDE, or it skips them all (#7).
+  printf '\nEdited by check.sh.\n' >>"$dir/docs/core2.md"
+  run "$v: ./dev docs again" "$dir/dev" docs
+  if grep -n -e 'warning:' -e 'error:' "$log"; then
+    fail "$v: the docs target printed warnings on a rebuild"
+  fi
+  grep -rq --include='*.html' 'Edited by check.sh' "$dir/docs/html" || fail "$v: ./dev docs did not rebuild an edited page in docs/"
   echo "   docs: ok"
   [ -z "$(git -C "$dir/third-party/core2" status --porcelain)" ] || fail "$v: third-party/core2 has changes after the builds"
 
