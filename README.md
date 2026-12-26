@@ -3,7 +3,7 @@
 A [Copier](https://copier.readthedocs.io) template for C++26 projects built on [core2](https://github.com/efvincent/core2) (Orthodox / Handmade C++: modules, no C++ standard library, no exceptions or RTTI). One `copier copy` gives a finished project: core2 as a git submodule pinned to a release tag, a CMake build with presets that links core2's `core2::core2` target, already built in `debug`, core2's HTML reference built and linked, VS Code / VSCodium set up for clangd, CMake Tools and CodeLLDB, and a Claude Code setup that reuses core2's.
 
 ## Setting up a machine
-Checked on Arch Linux; the package names below are Arch's. Another distribution needs the same tools at the same versions or later, clang 23 above all, which older distributions do not ship.
+Checked on Arch Linux; the package names below are Arch's. [Ubuntu 24.04](#ubuntu-2404) has its own steps. Another distribution needs the same tools at the same versions or later, clang 23 above all, which older distributions do not ship.
 
 ### Tools
 | Tool | Why | Checked with | Arch |
@@ -49,6 +49,33 @@ The UI libraries, only for the UI you pick:
 | `imgui` + `glfw_vulkan` | `glfw3`, `vulkan` | `glfw`, `vulkan-icd-loader`, `vulkan-headers` |
 
 `imgui` also clones Dear ImGui from GitHub over HTTPS. `./dev setup` names any missing tool, and a clang or Doxygen that is too old, before it changes anything.
+
+### Ubuntu 24.04
+Ubuntu 24.04 (noble) and its derivatives need other sources for three tools: clang 23 comes from apt.llvm.org, and noble's own CMake (3.28) and Doxygen (1.9.8) are too old.
+
+```sh
+sudo apt install curl gpg
+# LLVM 23 (apt.llvm.org)
+curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key | sudo tee /etc/apt/trusted.gpg.d/apt.llvm.org.asc >/dev/null
+echo 'deb https://apt.llvm.org/noble/ llvm-toolchain-noble-23 main' | sudo tee /etc/apt/sources.list.d/llvm-toolchain-noble-23.list
+# CMake (Kitware)
+curl -fsSL https://apt.kitware.com/keys/kitware-archive-latest.asc | gpg --dearmor | sudo tee /usr/share/keyrings/kitware-archive-keyring.gpg >/dev/null
+echo 'deb [signed-by=/usr/share/keyrings/kitware-archive-keyring.gpg] https://apt.kitware.com/ubuntu/ noble main' | sudo tee /etc/apt/sources.list.d/kitware.list
+sudo apt update
+sudo apt install clang-23 clangd-23 clang-tidy-23 clang-tools-23 clang-format-23 llvm-23 cmake ninja-build pkg-config git python3 pipx
+sudo apt install libncurses-dev libglfw3-dev libgl-dev libvulkan-dev   # only the UIs you use
+# Unversioned LLVM names, first on PATH
+mkdir -p ~/.llvm23/bin
+for t in clang clang++ clangd clang-tidy clang-scan-deps clang-format llvm-ar llvm-ranlib; do ln -sf /usr/lib/llvm-23/bin/$t ~/.llvm23/bin/$t; done
+echo 'export PATH="$HOME/.llvm23/bin:$PATH"' >> ~/.profile   # the desktop session, so the editor sees it after a new login
+pipx ensurepath && pipx install copier
+```
+
+- **Doxygen:** the upstream binary, as under [Tools](#tools).
+- **SDL3** (`sdl3`, `imgui` + `sdl3_renderer`, `sdl3_gpu`) is not in 24.04. KDE neon has it as `libsdl3-dev`; elsewhere, build it from [SDL's source](https://github.com/libsdl-org/SDL/blob/main/docs/INTRO-cmake.md).
+- **Vulkan:** `libvulkan-dev` has both `vulkan.pc` and the headers; there is no separate headers package.
+
+Checked on KDE neon 24.04 (2026-11-17, template `v1.1.0`): `./check.sh plain` passed with clang 23.1.6, CMake 4.5.0, Doxygen 1.18.0, Copier 9.19.1, and noble's Python 3.12.3, git 2.43.0, Ninja 1.11.1 and pkg-config 1.8.1. The other six variants were not run there.
 
 ### VSCodium
 Install VSCodium (`yay -S vscodium-bin`, or any AUR helper), then the three extensions the project recommends, from Open VSX (VSCodium's marketplace):
