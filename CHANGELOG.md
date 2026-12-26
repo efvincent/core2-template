@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- `./dev` checks versions with the tools (#11): it stops when `clang++` is older than 23, Doxygen is older than 1.17, or `clang-scan-deps` is from another LLVM than `clang++`, before anything is changed. `./dev setup` also notes a `clangd` from another LLVM.
+
+### Changed
+- What core2 lacks is filed as an issue in core2's repo, not logged in the project (#13). `CLAUDE.md`, "First priority", says so, and has Claude ask for `/sandbox exclude "gh *"` when `gh` can't reach GitHub. A stand-in in `src/` names the issue.
+- core2 `v3.0.1` is the default `core2_version`: its `docs/style.md` has the same rule.
+
+### Removed
+- `docs/core2-findings.md`. `copier update` deletes it from an existing project, entries included, so file open entries as core2 issues first.
+
+### Fixed
+- `./dev docs` rebuilds every page in `docs/` each time. After the first build it skipped them all, and `README.md`'s links to them warned: Doxygen followed the link `docs/html/docs` back into `docs/` and excluded what it found (`EXCLUDE_SYMLINKS` in `docs/Doxyfile`, #7).
+- `README.md` names the oldest Doxygen that works, 1.17. Older ones print warnings on core2's docs (#9).
+
 ## [1.2.0] - 2026-12-20
 
 ### Fixed

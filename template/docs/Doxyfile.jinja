@@ -21,6 +21,9 @@ EXTENSION_MAPPING      = cppm=C++
 RECURSIVE              = YES
 # The generated references, not sources.
 EXCLUDE                = docs/html docs/latex docs/core2
+# The build leaves the link docs/html/docs -> docs/. Followed, it would exclude
+# every page in docs/.
+EXCLUDE_SYMLINKS       = YES
 EXCLUDE_SYMBOLS        = *::detail *::detail::*
 USE_MDFILE_AS_MAINPAGE = README.md
 

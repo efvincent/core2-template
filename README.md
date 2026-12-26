@@ -3,7 +3,7 @@
 A [Copier](https://copier.readthedocs.io) template for C++26 projects built on [core2](https://github.com/efvincent/core2) (Orthodox / Handmade C++: modules, no C++ standard library, no exceptions or RTTI). One `copier copy` gives a finished project: core2 as a git submodule pinned to a release tag, a CMake build with presets that links core2's `core2::core2` target, already built in `debug`, core2's HTML reference built and linked, VS Code / VSCodium set up for clangd, CMake Tools and CodeLLDB, and a Claude Code setup that reuses core2's.
 
 ## Setting up a machine
-Checked on Arch Linux; the package names below are Arch's. Another distribution needs the same tools at the same versions or later, clang 23 above all, which older distributions do not ship.
+Checked on Arch Linux; the package names below are Arch's. [Ubuntu 24.04](#ubuntu-2404) has its own steps. Another distribution needs the same tools at the same versions or later, clang 23 above all, which older distributions do not ship.
 
 ### Tools
 | Tool | Why | Checked with | Arch |
@@ -14,10 +14,11 @@ Checked on Arch Linux; the package names below are Arch's. Another distribution 
 | git, and SSH access to core2's repository | the submodules; core2 is private | 2.56 | `git` |
 | clang 23 with `clang-scan-deps`, `clangd` and `clang-tidy` of the same LLVM | C++26 modules; clangd must match the compiler | 23.1 | `clang` |
 | `llvm-ar`, `llvm-ranlib` | the `lto` preset | 23.1 | `llvm` |
-| CMake 3.30 or later | the build | 4.5 | `cmake` |
+| CMake 3.30 or later (3.30.5 is known to fail: #8) | the build | 4.5 | `cmake` |
 | Ninja | the presets' generator | 1.13 | `ninja` |
-| Doxygen | core2's reference and the project's | 1.18 | `doxygen` |
+| Doxygen 1.17 or later | core2's reference and the project's; older ones warn on core2's docs | 1.18 | `doxygen` |
 | `pkg-config` | finding the UI libraries (every UI but `plain`) | 3.0 | `pkgconf` |
+| GitHub CLI, logged in (`gh auth login`) | Claude files what core2 lacks as issues in core2's repo; nothing else needs it | 2.108 | `github-cli` |
 | VSCodium (or VS Code) | the editor the project is set up for | 1.143 | AUR `vscodium-bin` |
 
 ```sh
@@ -28,6 +29,13 @@ ssh -T git@github.com    # must greet you by your GitHub name: core2 is cloned o
 ```
 
 Without an SSH key on GitHub, make one (`ssh-keygen -t ed25519`) and add `~/.ssh/id_ed25519.pub` under GitHub's *Settings, SSH and GPG keys*. Your account needs read access to `efvincent/core2`. `uv tool install copier` works in place of pipx.
+
+When the distribution's Doxygen is older than 1.17, use the upstream binary:
+
+```sh
+curl -fLO https://github.com/doxygen/doxygen/releases/download/Release_1_18_0/doxygen-1.18.0.linux.bin.tar.gz
+tar xzf doxygen-1.18.0.linux.bin.tar.gz && sudo install -m 755 doxygen-1.18.0/bin/doxygen /usr/local/bin/doxygen
+```
 
 The UI libraries, only for the UI you pick:
 
@@ -40,7 +48,34 @@ The UI libraries, only for the UI you pick:
 | `imgui` + `glfw_opengl3` | `glfw3`, `gl` | `glfw`, `libglvnd` |
 | `imgui` + `glfw_vulkan` | `glfw3`, `vulkan` | `glfw`, `vulkan-icd-loader`, `vulkan-headers` |
 
-`imgui` also clones Dear ImGui from GitHub over HTTPS. `./dev setup` names any missing tool before it changes anything.
+`imgui` also clones Dear ImGui from GitHub over HTTPS. `./dev setup` names any missing tool, and a clang or Doxygen that is too old, before it changes anything.
+
+### Ubuntu 24.04
+Ubuntu 24.04 (noble) and its derivatives need other sources for three tools: clang 23 comes from apt.llvm.org, and noble's own CMake (3.28) and Doxygen (1.9.8) are too old.
+
+```sh
+sudo apt install curl gpg
+# LLVM 23 (apt.llvm.org)
+curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key | sudo tee /etc/apt/trusted.gpg.d/apt.llvm.org.asc >/dev/null
+echo 'deb https://apt.llvm.org/noble/ llvm-toolchain-noble-23 main' | sudo tee /etc/apt/sources.list.d/llvm-toolchain-noble-23.list
+# CMake (Kitware)
+curl -fsSL https://apt.kitware.com/keys/kitware-archive-latest.asc | gpg --dearmor | sudo tee /usr/share/keyrings/kitware-archive-keyring.gpg >/dev/null
+echo 'deb [signed-by=/usr/share/keyrings/kitware-archive-keyring.gpg] https://apt.kitware.com/ubuntu/ noble main' | sudo tee /etc/apt/sources.list.d/kitware.list
+sudo apt update
+sudo apt install clang-23 clangd-23 clang-tidy-23 clang-tools-23 clang-format-23 llvm-23 cmake ninja-build pkg-config git python3 pipx
+sudo apt install libncurses-dev libglfw3-dev libgl-dev libvulkan-dev   # only the UIs you use
+# Unversioned LLVM names, first on PATH
+mkdir -p ~/.llvm23/bin
+for t in clang clang++ clangd clang-tidy clang-scan-deps clang-format llvm-ar llvm-ranlib; do ln -sf /usr/lib/llvm-23/bin/$t ~/.llvm23/bin/$t; done
+echo 'export PATH="$HOME/.llvm23/bin:$PATH"' >> ~/.profile   # the desktop session, so the editor sees it after a new login
+pipx ensurepath && pipx install copier
+```
+
+- **Doxygen:** the upstream binary, as under [Tools](#tools).
+- **SDL3** (`sdl3`, `imgui` + `sdl3_renderer`, `sdl3_gpu`) is not in 24.04. KDE neon has it as `libsdl3-dev`; elsewhere, build it from [SDL's source](https://github.com/libsdl-org/SDL/blob/main/docs/INTRO-cmake.md).
+- **Vulkan:** `libvulkan-dev` has both `vulkan.pc` and the headers; there is no separate headers package.
+
+Checked on KDE neon 24.04 (2026-11-17, template `v1.1.0`): `./check.sh plain` passed with clang 23.1.6, CMake 4.5.0, Doxygen 1.18.0, Copier 9.19.1, and noble's Python 3.12.3, git 2.43.0, Ninja 1.11.1 and pkg-config 1.8.1. The other six variants were not run there.
 
 ### VSCodium
 Install VSCodium (`yay -S vscodium-bin`, or any AUR helper), then the three extensions the project recommends, from Open VSX (VSCodium's marketplace):
@@ -70,14 +105,14 @@ Copier asks the questions below, copies the files, then runs the new project's `
 | Question | Choices | Default |
 |---|---|---|
 | Project name | lowercase letters, digits and `-` | the destination folder's name |
-| core2 release tag to pin | `vX.Y.Z`, `v2.0.0` or later (core2 is CMake only since `v2.0.0`) | `v3.0.0`, the latest tag `check.sh` passed with |
+| core2 release tag to pin | `vX.Y.Z`, `v2.0.0` or later (core2 is CMake only since `v2.0.0`) | `v3.0.1`, the latest tag `check.sh` passed with |
 | core2 repository URL | | `git@github.com:efvincent/core2.git` |
 | UI | `plain`, `ncurses`, `sdl3`, `imgui` | `plain` |
 | ImGui backend (only for `imgui`) | `sdl3_renderer`, `sdl3_gpu`, `glfw_opengl3`, `glfw_vulkan` | `sdl3_renderer` |
 
 Answer on the command line instead with `--data ui=sdl3` and the like, and `--defaults` for the rest. From a local clone: `copier copy --trust ~/code/cpp/core2-template my-app` (uncommitted changes in the clone are included).
 
-`./dev` is the project's one command: `build [preset]`, `run [preset] [-- args]`, `docs`, `clean`, `setup`, `help`, asking for what is missing at a terminal and never elsewhere. `./dev setup` is the step to rerun after a fresh clone of the project (`build`, `run` and `docs` notice and offer it), and it is safe to rerun: it checks for the tools it needs first, adds missing submodules (core2, and for `imgui` Dear ImGui `v1.92.8`) at their recorded pins and never moves one, writes core2's git-ignored `.claude/settings.local.json` (so a Claude Code session in the submodule can commit), builds the debug preset, and builds core2's reference.
+`./dev` is the project's one command: `build [preset]`, `run [preset] [-- args]`, `docs`, `clean`, `setup`, `help`, asking for what is missing at a terminal and never elsewhere. `./dev setup` is the step to rerun after a fresh clone of the project (`build`, `run` and `docs` notice and offer it), and it is safe to rerun: it checks for the tools it needs first (clang's and Doxygen's versions too), adds missing submodules (core2, and for `imgui` Dear ImGui `v1.92.8`) at their recorded pins and never moves one, writes core2's git-ignored `.claude/settings.local.json` (so a Claude Code session in the submodule can commit), builds the debug preset, and builds core2's reference.
 
 ### Later template changes
 `copier update` in the project merges what changed in the template since the project was generated (it needs a clean, committed work tree). It does not rerun `./dev setup` and does not move the core2 pin; bumping core2 is in the project's `docs/core2.md`.
@@ -91,9 +126,8 @@ Answer on the command line instead with `--data ui=sdl3` and the like, and `--de
 | `third-party/` | the core2 (and ImGui) submodules |
 | `dev` | the one command above (executable as generated) |
 | `README.md`, `docs/core2.md` | building, the editor, bumping the core2 pin, fixing core2 from the submodule |
-| `docs/core2-findings.md` | the log of where core2 fell short (missing utilities, weak APIs, doc gaps), which `CLAUDE.md` makes Claude's first priority; fixes go through core2's repo |
 | `docs/Doxyfile` | the project's reference (`docs/html/`), which fails on any warning and links core2's names into `docs/core2/html/` |
-| `CLAUDE.md`, `.claude/settings.json` | the working agreement (imports core2's style) and the sandbox, with core2's comment-only hook run from the submodule. Claude cannot change either, nor `src/`, the CMake build, `dev` or `.clang-tidy`: it offers patches in `proposals/` |
+| `CLAUDE.md`, `.claude/settings.json` | the working agreement (imports core2's style; its first priority is to file where core2 falls short as issues in core2's repo) and the sandbox, with core2's comment-only hook run from the submodule. Claude cannot change either, nor `src/`, the CMake build, `dev` or `.clang-tidy`: it offers patches in `proposals/` |
 | `.clang-tidy`, `third-party/.clang-tidy` | clang-tidy in core2's style (naming, trailing return types, initialized locals, bug patterns), run by clangd; off in the submodules |
 | `.vscode/` | clangd (reading `build/cmake/debug/compile_commands.json`), CMake Tools on the presets, CodeLLDB (F5), build tasks, recommended extensions; for VS Code and VSCodium |
 | `.copier-answers.yml` | the answers, for `copier update` |
@@ -106,7 +140,8 @@ Each release is a tag `vX.Y.Z` on `main`; [CHANGELOG.md](CHANGELOG.md) lists wha
 ## Working on the template
 - [docs/design.md](docs/design.md): how it works, and why.
 - [docs/decisions.md](docs/decisions.md): the decisions, with dates.
-- [docs/todo.md](docs/todo.md): status and open work.
+- [Issues](https://github.com/efvincent/core2-template/issues): open work, the only backlog.
+- [docs/todo.md](docs/todo.md): status, and notes for a session.
 
 `./check.sh plain` (or `./check.sh` for all seven variants, about five minutes) generates the variants into a temp dir with Copier, from the working tree, which runs `./dev setup`. Then for every preset it configures, builds (any compiler or CMake warning fails it) and runs the binaries that can run headless. It also checks the generated tree, `./dev` (executable, its help and errors away from a terminal, the setup check, `clean`), a second `./dev setup` (the pin stays), `build/cmake/debug/compile_commands.json` where clangd looks, the message when the submodule is missing, that the core2 submodule stays clean, core2's reference, and the project's `docs` target with its links into core2's. Environment:
 - `CORE2_VERSION=vX.Y.Z`: check another core2 tag. When it passes, bump the default of `core2_version` in `copier.yml`, and the facts in `docs/` and this README.

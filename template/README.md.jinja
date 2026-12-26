@@ -7,7 +7,7 @@ A C++26 project on [core2](https://github.com/efvincent/core2) (Orthodox / Handm
 ## Prerequisites
 | For | Needs |
 |---|---|
-| Building | `clang++` with C++26 modules and the `clang-scan-deps` of the same LLVM, CMake 3.30 or later, Ninja; `llvm-ar` and `llvm-ranlib` for the `lto` preset |
+| Building | `clang++` 23 or later (C++26 modules) and the `clang-scan-deps` of the same LLVM, CMake 3.30 or later, Ninja; `llvm-ar` and `llvm-ranlib` for the `lto` preset |
 {%- if ui == "ncurses" %}
 | The UI | the ncursesw development files (`pkg-config ncursesw`; Arch: `ncurses`) |
 {%- elif ui == "sdl3" or (ui == "imgui" and imgui_backend in ["sdl3_renderer", "sdl3_gpu"]) %}
@@ -21,10 +21,10 @@ A C++26 project on [core2](https://github.com/efvincent/core2) (Orthodox / Handm
 | Finding the UI libraries | `pkg-config` |
 {%- endif %}
 | `./dev setup` | git, SSH access to core2's repository (`{{ core2_url }}`){% if ui == "imgui" %}, HTTPS access to GitHub (Dear ImGui){% endif %}, `python3` |
-| The references | Doxygen |
+| The references | Doxygen 1.17 or later |
 | The editor | VS Code or VSCodium, with clangd, CMake Tools and CodeLLDB (`.vscode/extensions.json` recommends them) |
 
-`./dev` (with no arguments, or `setup`, `build`, `run` or `docs`) first checks for these tools{% if ui != "plain" %} and asks pkg-config for the UI libraries{% endif %}, and stops naming any that are missing.
+`./dev` (with no arguments, or `setup`, `build`, `run` or `docs`) first checks for these tools{% if ui != "plain" %} and asks pkg-config for the UI libraries{% endif %}, and stops naming any that are missing, a `clang++` or Doxygen that is too old, or a `clang-scan-deps` from another LLVM. `./dev setup` also notes a `clangd` from another LLVM, which can't read this build's modules.
 
 ## Getting started
 Copier ran `./dev setup` when it generated this project: the submodules are added and staged, the debug preset is built, and core2's reference is in `docs/core2/html/`. Nothing is committed yet; make the first commit yourself (`.copier-answers.yml` included: `copier update` reads it).
