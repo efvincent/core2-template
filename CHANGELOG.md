@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-26
+
 ### Added
 - `./dev` checks versions with the tools (#11): it stops when `clang++` is older than 23, Doxygen is older than 1.17, or `clang-scan-deps` is from another LLVM than `clang++`, before anything is changed. `./dev setup` also notes a `clangd` from another LLVM.
 
@@ -72,7 +74,8 @@ The first release, and the first as a Copier template (decision 14). Before it, 
 ### Removed
 - `cargo-generate.toml`, `post.rhai` and the self-deleting `setup.sh`.
 
-[Unreleased]: https://github.com/efvincent/core2-template/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/efvincent/core2-template/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/efvincent/core2-template/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/efvincent/core2-template/compare/v1.1.2...v1.2.0
 [1.1.2]: https://github.com/efvincent/core2-template/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/efvincent/core2-template/compare/v1.1.0...v1.1.1
